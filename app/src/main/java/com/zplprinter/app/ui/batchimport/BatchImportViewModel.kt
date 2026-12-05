@@ -1,5 +1,6 @@
 package com.zplprinter.app.ui.batchimport
 
+import com.zplprinter.app.R
 import android.app.Application
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -93,7 +94,7 @@ class BatchImportViewModel(application: Application) : AndroidViewModel(applicat
                 state.copy(items = state.items.map { item ->
                     val match = prepared.firstOrNull { it.first.id == item.id }
                     if (match != null && match.second == null) {
-                        item.copy(status = BatchItemStatus.ERROR, errorMessage = "No se pudo leer el archivo")
+                        item.copy(status = BatchItemStatus.ERROR, errorMessage = getApplication<Application>().getString(R.string.batch_read_error))
                     } else item
                 })
             }
@@ -144,7 +145,7 @@ class BatchImportViewModel(application: Application) : AndroidViewModel(applicat
 
     private fun classify(uri: Uri): BatchImportItem {
         val context = getApplication<Application>()
-        val name = displayNameFor(uri) ?: uri.lastPathSegment ?: "Archivo"
+        val name = displayNameFor(uri) ?: uri.lastPathSegment ?: context.getString(R.string.batch_file_default)
         val kind = if (context.contentResolver.getType(uri) == "application/pdf") BatchItemKind.PDF else BatchItemKind.RAW_ZPL
         return BatchImportItem(id = UUID.randomUUID().toString(), uri = uri, displayName = name, kind = kind)
     }

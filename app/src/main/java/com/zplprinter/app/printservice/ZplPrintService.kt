@@ -1,5 +1,6 @@
 package com.zplprinter.app.printservice
 
+import com.zplprinter.app.R
 import android.os.ParcelFileDescriptor
 import android.printservice.PrintJob
 import android.printservice.PrintService
@@ -45,13 +46,13 @@ class ZplPrintService : PrintService() {
         serviceScope.launch {
             val result = runCatching { printDocument(printJob) }
             result.onSuccess { printJob.complete() }
-            result.onFailure { printJob.fail(it.message ?: "No se pudo imprimir") }
+            result.onFailure { printJob.fail(it.message ?: getString(R.string.err_print_failed)) }
         }
     }
 
     private suspend fun printDocument(printJob: PrintJob) {
         val prefs = AppPreferences(this)
-        val pfd: ParcelFileDescriptor = printJob.document.data ?: error("El documento no tiene datos")
+        val pfd: ParcelFileDescriptor = printJob.document.data ?: error(getString(R.string.err_doc_no_data))
 
         // El tamaño de papel/dpi ya se le pidió al emisor del documento vía
         // ZplPrinterDiscoverySession, así que el PDF recibido ya debería venir ajustado;
@@ -94,19 +95,19 @@ class ZplPrintService : PrintService() {
      */
     private suspend fun connectToLastUsed(bluetoothManager: BluetoothPrinterManager, printerRepository: PrinterRepository) {
         val lastUsed = printerRepository.getLastUsed()
-            ?: error("No hay ninguna impresora recordada. Abre la app y conecta tu impresora una vez.")
+            ?: error(getString(R.string.err_no_remembered))
 
         val result = when (lastUsed.connectionType) {
             ConnectionType.WIFI -> {
                 val parts = lastUsed.macAddress.split(":")
                 val ip = parts.getOrNull(0)?.takeIf { it.isNotBlank() }
-                    ?: error("Dirección Wi-Fi inválida para '${lastUsed.name}'.")
+                    ?: error(getString(R.string.err_wifi_invalid, lastUsed.name))
                 val port = parts.getOrNull(1)?.toIntOrNull() ?: BluetoothPrinterManager.DEFAULT_WIFI_PORT
                 bluetoothManager.connectWifi(ip, port)
             }
             ConnectionType.BLUETOOTH -> {
                 val device = bluetoothManager.deviceForAddress(lastUsed.macAddress)
-                    ?: error("No se encontró la impresora '${lastUsed.name}'. Verifica que esté emparejada y encendida.")
+                    ?: error(getString(R.string.err_printer_not_found, lastUsed.name))
                 bluetoothManager.connect(device)
             }
         }

@@ -1,5 +1,6 @@
 package com.zplprinter.app.bluetooth
 
+import com.zplprinter.app.R
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
@@ -168,7 +169,7 @@ class BluetoothPrinterManager(private val context: Context) {
 
     suspend fun sendZpl(zpl: String): Result<Unit> = withContext(Dispatchers.IO) {
         val out = activeOutputStream
-            ?: return@withContext Result.failure(IllegalStateException("No hay conexión con la impresora"))
+            ?: return@withContext Result.failure(IllegalStateException(context.getString(R.string.err_no_connection)))
         try {
             // La impresora interpreta ^FD como UTF-8 porque ZplGenerator antepone ^CI28;
             // sin ese comando, acentos y ñ llegarían corruptos.
@@ -190,7 +191,7 @@ class BluetoothPrinterManager(private val context: Context) {
      */
     suspend fun sendTspl(command: String): Result<Unit> = withContext(Dispatchers.IO) {
         val out = activeOutputStream
-            ?: return@withContext Result.failure(IllegalStateException("No hay conexión con la impresora"))
+            ?: return@withContext Result.failure(IllegalStateException(context.getString(R.string.err_no_connection)))
         try {
             out.write(command.toByteArray(Charsets.ISO_8859_1))
             out.flush()
@@ -210,13 +211,13 @@ class BluetoothPrinterManager(private val context: Context) {
         timeoutMs: Long = 1500,
     ): Result<String> = withContext(Dispatchers.IO) {
         val out = activeOutputStream
-            ?: return@withContext Result.failure(IllegalStateException("No hay conexión con la impresora"))
+            ?: return@withContext Result.failure(IllegalStateException(context.getString(R.string.err_no_connection)))
         try {
             out.write(command.toByteArray(Charsets.US_ASCII))
             out.flush()
 
             val input = activeInputStream
-                ?: return@withContext Result.failure(IllegalStateException("No hay conexión con la impresora"))
+                ?: return@withContext Result.failure(IllegalStateException(context.getString(R.string.err_no_connection)))
             val buffer = ByteArray(512)
             val response = StringBuilder()
             val deadline = System.currentTimeMillis() + timeoutMs
@@ -229,7 +230,7 @@ class BluetoothPrinterManager(private val context: Context) {
                 }
             }
             if (response.isEmpty()) {
-                Result.failure(IOException("La impresora no respondió a $command"))
+                Result.failure(IOException(context.getString(R.string.err_no_response, command)))
             } else {
                 Result.success(response.toString())
             }

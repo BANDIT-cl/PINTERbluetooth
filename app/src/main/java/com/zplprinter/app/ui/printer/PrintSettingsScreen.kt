@@ -1,5 +1,7 @@
 package com.zplprinter.app.ui.printer
 
+import com.zplprinter.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -55,7 +57,7 @@ fun PrintSettingsScreen(
     }
 
     Scaffold(
-        topBar = { ZplTopAppBar(title = "Ajustes de impresión", onBack = onBack) }
+        topBar = { ZplTopAppBar(title = stringResource(R.string.print_settings_title), onBack = onBack) }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -64,7 +66,7 @@ fun PrintSettingsScreen(
                 .verticalScroll(rememberScrollState())
         ) {
             ValueRow(
-                title = "Tamaño de papel",
+                title = stringResource(R.string.paper_size),
                 value = "${widthMm.toInt()} x ${heightMm.toInt()} mm ($dpi dpi)",
                 expanded = expandedRow == "size",
                 onClick = { toggle("size") },
@@ -73,8 +75,8 @@ fun PrintSettingsScreen(
             }
 
             ValueRow(
-                title = "Tipo de papel",
-                value = mediaType.displayName,
+                title = stringResource(R.string.paper_type),
+                value = stringResource(mediaType.labelRes),
                 expanded = expandedRow == "media",
                 onClick = { toggle("media") },
             ) {
@@ -85,8 +87,8 @@ fun PrintSettingsScreen(
             }
 
             ValueRow(
-                title = "Lenguaje de impresora",
-                value = printerLanguage.displayName,
+                title = stringResource(R.string.printer_language),
+                value = stringResource(printerLanguage.labelRes),
                 expanded = expandedRow == "language",
                 onClick = { toggle("language") },
             ) {
@@ -94,7 +96,7 @@ fun PrintSettingsScreen(
             }
 
             ValueRow(
-                title = "Velocidad de impresión",
+                title = stringResource(R.string.print_speed),
                 value = "$printSpeed ips",
                 expanded = expandedRow == "speed",
                 onClick = { toggle("speed") },
@@ -108,7 +110,7 @@ fun PrintSettingsScreen(
             }
 
             ValueRow(
-                title = "Oscuridad",
+                title = stringResource(R.string.darkness),
                 value = "$darkness",
                 expanded = expandedRow == "darkness",
                 onClick = { toggle("darkness") },
@@ -124,7 +126,6 @@ fun PrintSettingsScreen(
     }
 }
 
-private const val MANUAL_OPTION_LABEL = "Personalizado..."
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -142,7 +143,7 @@ private fun PaperSizeContent(
     var manualHeightText by rememberSaveable { mutableStateOf(heightMm.toInt().toString()) }
 
     val currentLabel = matchingPreset?.label
-        ?: if (isManual) MANUAL_OPTION_LABEL else "${widthMm.toInt()} x ${heightMm.toInt()} mm"
+        ?: if (isManual) stringResource(R.string.size_custom) else "${widthMm.toInt()} x ${heightMm.toInt()} mm"
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
@@ -150,7 +151,7 @@ private fun PaperSizeContent(
                 value = currentLabel,
                 onValueChange = {},
                 readOnly = true,
-                label = { Text("Tamaño de papel") },
+                label = { Text(stringResource(R.string.paper_size)) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                 modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth()
             )
@@ -166,7 +167,7 @@ private fun PaperSizeContent(
                     )
                 }
                 DropdownMenuItem(
-                    text = { Text(MANUAL_OPTION_LABEL) },
+                    text = { Text(stringResource(R.string.size_custom)) },
                     onClick = {
                         isManual = true
                         expanded = false
@@ -180,13 +181,13 @@ private fun PaperSizeContent(
                 OutlinedTextField(
                     value = manualWidthText,
                     onValueChange = { manualWidthText = it.filter(Char::isDigit) },
-                    label = { Text("Ancho (mm)") },
+                    label = { Text(stringResource(R.string.width_mm)) },
                     modifier = Modifier.weight(1f)
                 )
                 OutlinedTextField(
                     value = manualHeightText,
                     onValueChange = { manualHeightText = it.filter(Char::isDigit) },
-                    label = { Text("Alto (mm)") },
+                    label = { Text(stringResource(R.string.height_mm)) },
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -200,7 +201,7 @@ private fun PaperSizeContent(
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Aplicar tamaño")
+                Text(stringResource(R.string.action_apply_size))
             }
         }
     }
@@ -212,17 +213,17 @@ private fun PrinterLanguageContent(selected: PrinterLanguage, onSelected: (Print
     var expanded by rememberSaveable { mutableStateOf(false) }
     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
         OutlinedTextField(
-            value = selected.displayName,
+            value = stringResource(selected.labelRes),
             onValueChange = {},
             readOnly = true,
-            label = { Text("Lenguaje de impresora") },
+            label = { Text(stringResource(R.string.printer_language)) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth()
         )
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             PrinterLanguage.entries.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(option.displayName) },
+                    text = { Text(stringResource(option.labelRes)) },
                     onClick = {
                         onSelected(option)
                         expanded = false
@@ -233,7 +234,7 @@ private fun PrinterLanguageContent(selected: PrinterLanguage, onSelected: (Print
     }
     if (selected == PrinterLanguage.TSPL) {
         Text(
-            "TSPL es experimental: no se probó todavía contra una impresora TSC real.",
+            stringResource(R.string.tspl_experimental),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.error,
         )
@@ -246,17 +247,17 @@ private fun MediaTypeContent(selected: MediaType, onSelected: (MediaType) -> Uni
     var expanded by rememberSaveable { mutableStateOf(false) }
     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
         OutlinedTextField(
-            value = selected.displayName,
+            value = stringResource(selected.labelRes),
             onValueChange = {},
             readOnly = true,
-            label = { Text("Tipo de papel") },
+            label = { Text(stringResource(R.string.paper_type)) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth()
         )
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             MediaType.entries.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(option.displayName) },
+                    text = { Text(stringResource(option.labelRes)) },
                     onClick = {
                         onSelected(option)
                         expanded = false

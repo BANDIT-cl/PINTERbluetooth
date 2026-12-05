@@ -1,5 +1,6 @@
 package com.zplprinter.app.ui.labels
 
+import com.zplprinter.app.R
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -27,7 +28,7 @@ class SavedLabelsViewModel(application: Application) : AndroidViewModel(applicat
             labelRepository.saveLabel(
                 label.copy(
                     id = UUID.randomUUID().toString(),
-                    name = "${label.name} (copia)",
+                    name = getApplication<Application>().getString(R.string.label_copy_name, label.name),
                     createdAt = now,
                     updatedAt = now,
                 )

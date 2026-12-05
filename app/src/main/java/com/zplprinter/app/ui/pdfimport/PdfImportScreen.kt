@@ -1,5 +1,7 @@
 package com.zplprinter.app.ui.pdfimport
 
+import com.zplprinter.app.R
+import androidx.compose.ui.res.stringResource
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -71,7 +73,7 @@ fun PdfImportScreen(
     }
 
     Scaffold(
-        topBar = { ZplTopAppBar(title = "Importar etiqueta PDF", onBack = onBack) }
+        topBar = { ZplTopAppBar(title = stringResource(R.string.pdf_import_title), onBack = onBack) }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -83,9 +85,7 @@ fun PdfImportScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(
-                "Elige el PDF de la etiqueta (p. ej. la de MercadoLibre). Se recorta y " +
-                    "redimensiona automáticamente, manteniendo la proporción, a tu papel actual " +
-                    "de ${widthMm.toInt()}x${heightMm.toInt()}mm.",
+                stringResource(R.string.pdf_hint, widthMm.toInt(), heightMm.toInt()),
                 style = MaterialTheme.typography.bodyMedium,
             )
 
@@ -93,7 +93,7 @@ fun PdfImportScreen(
                 onClick = { pickPdfLauncher.launch(arrayOf("application/pdf")) },
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("Elegir PDF")
+                Text(stringResource(R.string.pdf_pick))
             }
 
             when {
@@ -116,7 +116,7 @@ fun PdfImportScreen(
                     ) {
                         Image(
                             bitmap = first.preview.asImageBitmap(),
-                            contentDescription = "Vista previa de la etiqueta",
+                            contentDescription = stringResource(R.string.label_preview),
                             modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.Fit,
                         )
@@ -124,7 +124,7 @@ fun PdfImportScreen(
 
                     if (images.size > 1) {
                         Text(
-                            "El PDF tiene ${images.size} páginas: se van a imprimir ${images.size} etiquetas.",
+                            stringResource(R.string.pdf_pages, images.size),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -146,12 +146,12 @@ fun PdfImportScreen(
                         enabled = !isPrinting,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text(if (isPrinting) "Imprimiendo…" else "Imprimir")
+                        Text(if (isPrinting) stringResource(R.string.printing) else stringResource(R.string.action_print))
                     }
 
                     lastPrintOk?.let { ok ->
                         Text(
-                            if (ok) "Impresión enviada" else (printerErrorMessage ?: "Error al imprimir"),
+                            if (ok) stringResource(R.string.print_sent) else (printerErrorMessage ?: stringResource(R.string.print_error)),
                             color = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                         )
                     }

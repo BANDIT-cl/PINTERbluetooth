@@ -82,7 +82,7 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(incoming) {
                 incoming?.let { (zpl, _) ->
                     navController.navigate("printer")
-                    printerViewModel.printSharedZpl(zpl, description = "Compartido desde otra app")
+                    printerViewModel.printSharedZpl(zpl, description = getString(R.string.history_shared_from_app))
                     incomingZplState.value = null
                 }
             }
@@ -160,7 +160,7 @@ class MainActivity : ComponentActivity() {
                                 lastPrintOk = printerUiState.lastPrintOk,
                                 printerErrorMessage = printerUiState.errorMessage,
                                 onBack = { navController.popBackStack() },
-                                onPrint = { command -> printerViewModel.printGeneratedCommand(command, description = "Etiqueta PDF") },
+                                onPrint = { command -> printerViewModel.printGeneratedCommand(command, description = getString(R.string.history_pdf_label)) },
                             )
                         }
                         composable("batch_import") {

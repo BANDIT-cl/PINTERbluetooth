@@ -1,5 +1,7 @@
 package com.zplprinter.app.ui.printer
 
+import androidx.annotation.StringRes
+import com.zplprinter.app.R
 import android.app.Application
 import android.bluetooth.BluetoothDevice
 import androidx.lifecycle.AndroidViewModel
@@ -64,6 +66,8 @@ data class PrinterUiState(
 )
 
 class PrinterViewModel(application: Application) : AndroidViewModel(application) {
+
+    private fun str(@StringRes id: Int, vararg args: Any): String = getApplication<Application>().getString(id, *args)
 
     private val bluetoothManager = BluetoothPrinterManager(application)
     private val printerRepository = PrinterRepository(AppDatabase.getInstance(application).printerDao())
@@ -162,7 +166,7 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
         val state = _uiState.value
         if (state.connectionState != ConnectionState.CONNECTED) return
         if (state.printerLanguage == PrinterLanguage.TSPL) {
-            _uiState.update { it.copy(errorMessage = "Consultar estado no está disponible para impresoras TSPL") }
+            _uiState.update { it.copy(errorMessage = str(R.string.tspl_status_unavailable)) }
             return
         }
         _uiState.update { it.copy(isQueryingStatus = true, printerStatus = null, errorMessage = null) }
@@ -226,7 +230,7 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
                 _uiState.update {
                     it.copy(
                         connectionState = ConnectionState.ERROR,
-                        errorMessage = result.exceptionOrNull()?.message ?: "No se pudo conectar"
+                        errorMessage = result.exceptionOrNull()?.message ?: str(R.string.err_connect)
                     )
                 }
             }
@@ -258,7 +262,7 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
                 _uiState.update {
                     it.copy(
                         connectionState = ConnectionState.ERROR,
-                        errorMessage = result.exceptionOrNull()?.message ?: "No se pudo conectar a $target"
+                        errorMessage = result.exceptionOrNull()?.message ?: str(R.string.err_connect_to, target)
                     )
                 }
             }
@@ -272,7 +276,7 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
                 val (ip, port) = parseWifiAddress(profile.macAddress)
                 if (ip == null) {
                     _uiState.update {
-                        it.copy(connectionState = ConnectionState.ERROR, errorMessage = "Dirección Wi-Fi inválida para \"${profile.name}\".")
+                        it.copy(connectionState = ConnectionState.ERROR, errorMessage = str(R.string.err_wifi_invalid, profile.name))
                     }
                     return
                 }
@@ -284,7 +288,7 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
                     _uiState.update {
                         it.copy(
                             connectionState = ConnectionState.ERROR,
-                            errorMessage = "No se encontró \"${profile.name}\". Verifica que esté emparejada y encendida."
+                            errorMessage = str(R.string.err_printer_not_found, profile.name)
                         )
                     }
                     return
@@ -363,7 +367,7 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
                 )
             }
             printRecordRepository.record(
-                "Muestra de prueba",
+                str(R.string.history_sample),
                 _uiState.value.rememberedPrinterName,
                 result.isSuccess,
                 result.exceptionOrNull()?.message,
@@ -387,7 +391,7 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
                 )
             }
             printRecordRepository.record(
-                "Etiqueta de prueba",
+                str(R.string.history_test_label),
                 _uiState.value.rememberedPrinterName,
                 result.isSuccess,
                 result.exceptionOrNull()?.message,
@@ -404,18 +408,18 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
         if (_uiState.value.connectionState == ConnectionState.CONNECTED) return null
 
         val lastUsed = printerRepository.getLastUsed()
-            ?: return "No hay ninguna impresora recordada. Abre la app, conecta tu impresora una vez y vuelve a intentarlo."
+            ?: return str(R.string.err_no_remembered)
 
         val connectResult = when (lastUsed.connectionType) {
             ConnectionType.WIFI -> {
                 val (ip, port) = parseWifiAddress(lastUsed.macAddress)
-                if (ip == null) return "Dirección Wi-Fi inválida para '${lastUsed.name}'."
+                if (ip == null) return str(R.string.err_wifi_invalid, lastUsed.name)
                 _uiState.update { it.copy(connectionType = ConnectionType.WIFI, wifiTarget = lastUsed.macAddress, connectionState = ConnectionState.CONNECTING) }
                 bluetoothManager.connectWifi(ip, port)
             }
             ConnectionType.BLUETOOTH -> {
                 val device = bluetoothManager.deviceForAddress(lastUsed.macAddress)
-                    ?: return "No se encontró la impresora '${lastUsed.name}'. Verifica que esté emparejada y encendida."
+                    ?: return str(R.string.err_printer_not_found, lastUsed.name)
                 _uiState.update { it.copy(selectedDevice = device, connectionType = ConnectionType.BLUETOOTH, connectionState = ConnectionState.CONNECTING) }
                 bluetoothManager.connect(device)
             }
@@ -423,7 +427,7 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
 
         return if (connectResult.isFailure) {
             _uiState.update { it.copy(connectionState = ConnectionState.ERROR) }
-            connectResult.exceptionOrNull()?.message ?: "No se pudo conectar a '${lastUsed.name}'"
+            connectResult.exceptionOrNull()?.message ?: str(R.string.err_connect_to, lastUsed.name)
         } else {
             _uiState.update { it.copy(connectionState = ConnectionState.CONNECTED, rememberedPrinterName = lastUsed.name) }
             null
@@ -436,8 +440,8 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
      * requiere que el usuario haya abierto antes la pantalla de configuración en esta sesión.
      * Cada intento (exitoso o no) queda en el historial de impresión.
      */
-    fun printSharedZpl(zpl: String, description: String = "Etiqueta compartida") {
-        viewModelScope.launch { doPrintZpl(zpl, description) }
+    fun printSharedZpl(zpl: String, description: String? = null) {
+        viewModelScope.launch { doPrintZpl(zpl, description ?: str(R.string.history_shared_label)) }
     }
 
     /**
