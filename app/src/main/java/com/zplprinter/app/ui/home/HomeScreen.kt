@@ -1,5 +1,7 @@
 package com.zplprinter.app.ui.home
 
+import com.zplprinter.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -41,7 +43,7 @@ fun HomeScreen(
     onOpenQuickPrint: () -> Unit,
 ) {
     Scaffold(
-        topBar = { ZplTopAppBar(title = "Etiquetas Pro") }
+        topBar = { ZplTopAppBar(title = stringResource(R.string.app_name)) }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -50,25 +52,25 @@ fun HomeScreen(
                 .background(MaterialTheme.colorScheme.background)
         ) {
             NavRow(
-                title = "Diseñador de etiquetas",
-                subtitle = "Crear una etiqueta nueva",
+                title = stringResource(R.string.home_designer_title),
+                subtitle = stringResource(R.string.home_designer_sub),
                 icon = Icons.Filled.Edit,
                 onClick = onOpenDesigner,
             )
             NavRow(
-                title = "Impresión rápida",
-                subtitle = "Texto, imagen o QR, directo al papel sin abrir el diseñador",
+                title = stringResource(R.string.quick_print_title),
+                subtitle = stringResource(R.string.home_quick_sub),
                 icon = Icons.Filled.FlashOn,
                 onClick = onOpenQuickPrint,
             )
             NavRow(
-                title = "Mis etiquetas",
-                subtitle = "Abrir, duplicar o borrar etiquetas guardadas",
+                title = stringResource(R.string.saved_labels_title),
+                subtitle = stringResource(R.string.home_saved_sub),
                 icon = Icons.Filled.Folder,
                 onClick = onOpenSavedLabels,
             )
             NavRow(
-                title = "Impresora",
+                title = stringResource(R.string.printer_title),
                 subtitle = connectionSubtitle(connectionState, connectedDeviceLabel),
                 icon = Icons.Filled.Bluetooth,
                 iconTint = if (connectionState == ConnectionState.CONNECTED) {
@@ -79,26 +81,26 @@ fun HomeScreen(
                 onClick = onOpenPrinter,
             )
             NavRow(
-                title = "Importar etiqueta PDF",
-                subtitle = "PDF de MercadoLibre u otro, redimensionado a tu papel",
+                title = stringResource(R.string.pdf_import_title),
+                subtitle = stringResource(R.string.home_pdf_sub),
                 icon = Icons.Filled.PictureAsPdf,
                 onClick = onOpenPdfImport,
             )
             NavRow(
-                title = "Historial de impresión",
-                subtitle = "Qué se imprimió, cuándo y si falló",
+                title = stringResource(R.string.history_title),
+                subtitle = stringResource(R.string.home_history_sub),
                 icon = Icons.Filled.History,
                 onClick = onOpenPrintHistory,
             )
             NavRow(
-                title = "Ajustes de impresión",
-                subtitle = "Tamaño de papel, tipo, velocidad, oscuridad",
+                title = stringResource(R.string.print_settings_title),
+                subtitle = stringResource(R.string.home_settings_sub),
                 icon = Icons.Filled.Settings,
                 onClick = onOpenPrintSettings,
             )
             NavRow(
-                title = "Mantenimiento",
-                subtitle = "Calibrar sensor, consultar estado de la impresora",
+                title = stringResource(R.string.maintenance_title),
+                subtitle = stringResource(R.string.home_maint_sub),
                 icon = Icons.Filled.Build,
                 onClick = onOpenMaintenance,
             )
@@ -106,9 +108,10 @@ fun HomeScreen(
     }
 }
 
+@Composable
 private fun connectionSubtitle(state: ConnectionState, deviceLabel: String?): String = when (state) {
-    ConnectionState.CONNECTED -> "Conectado: ${deviceLabel ?: "impresora"}"
-    ConnectionState.CONNECTING -> "Conectando…"
-    ConnectionState.ERROR -> "Error de conexión"
-    ConnectionState.DISCONNECTED -> "Sin conectar"
+    ConnectionState.CONNECTED -> stringResource(R.string.home_connected_to, deviceLabel ?: stringResource(R.string.home_printer_generic))
+    ConnectionState.CONNECTING -> stringResource(R.string.connecting)
+    ConnectionState.ERROR -> stringResource(R.string.connection_error)
+    ConnectionState.DISCONNECTED -> stringResource(R.string.not_connected)
 }

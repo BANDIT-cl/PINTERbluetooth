@@ -1,5 +1,7 @@
 package com.zplprinter.app.ui.labels
 
+import com.zplprinter.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -58,11 +60,11 @@ fun SavedLabelsScreen(
     Scaffold(
         topBar = {
             ZplTopAppBar(
-                title = "Mis etiquetas",
+                title = stringResource(R.string.saved_labels_title),
                 onBack = onBack,
                 actions = {
                     IconButton(onClick = onCreateNew) {
-                        Icon(Icons.Filled.Add, contentDescription = "Nueva etiqueta")
+                        Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.new_label_name))
                     }
                 },
             )
@@ -78,12 +80,12 @@ fun SavedLabelsScreen(
                 verticalArrangement = Arrangement.Center,
             ) {
                 Text(
-                    "No tienes etiquetas guardadas todavía.",
+                    stringResource(R.string.saved_empty),
                     style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center,
                 )
                 Spacer(modifier = Modifier.height(16.dp))
-                Button(onClick = onCreateNew) { Text("Crear etiqueta") }
+                Button(onClick = onCreateNew) { Text(stringResource(R.string.create_label)) }
             }
         } else {
             LazyColumn(modifier = Modifier.padding(padding).fillMaxSize()) {
@@ -102,16 +104,16 @@ fun SavedLabelsScreen(
     pendingDelete?.let { label ->
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
-            title = { Text("Borrar etiqueta") },
-            text = { Text("¿Borrar \"${label.name}\"? Esta acción no se puede deshacer.") },
+            title = { Text(stringResource(R.string.delete_label_title)) },
+            text = { Text(stringResource(R.string.delete_label_msg, label.name)) },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.delete(label)
                     pendingDelete = null
-                }) { Text("Borrar") }
+                }) { Text(stringResource(R.string.action_delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingDelete = null }) { Text("Cancelar") }
+                TextButton(onClick = { pendingDelete = null }) { Text(stringResource(R.string.action_cancel)) }
             },
         )
     }
@@ -129,7 +131,7 @@ private fun SavedLabelRow(label: Label, onClick: () -> Unit, onDuplicate: () -> 
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(label.name.ifBlank { "Etiqueta" }, style = MaterialTheme.typography.bodyLarge)
+            Text(label.name.ifBlank { stringResource(R.string.label_default_name) }, style = MaterialTheme.typography.bodyLarge)
             Text(
                 "${label.widthMm.toInt()} x ${label.heightMm.toInt()} mm · ${formatUpdatedAt(label.updatedAt)}",
                 style = MaterialTheme.typography.bodySmall,
@@ -137,10 +139,10 @@ private fun SavedLabelRow(label: Label, onClick: () -> Unit, onDuplicate: () -> 
             )
         }
         IconButton(onClick = onDuplicate) {
-            Icon(Icons.Filled.ContentCopy, contentDescription = "Duplicar \"${label.name}\"")
+            Icon(Icons.Filled.ContentCopy, contentDescription = stringResource(R.string.duplicate_cd, label.name))
         }
         IconButton(onClick = onDelete) {
-            Icon(Icons.Filled.Delete, contentDescription = "Borrar \"${label.name}\"", tint = MaterialTheme.colorScheme.error)
+            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.delete_cd, label.name), tint = MaterialTheme.colorScheme.error)
         }
     }
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

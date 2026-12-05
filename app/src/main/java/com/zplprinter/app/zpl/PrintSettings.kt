@@ -1,10 +1,13 @@
 package com.zplprinter.app.zpl
 
+import androidx.annotation.StringRes
+import com.zplprinter.app.R
+
 /** Modo de sensor de medio (^MN): cómo detecta la impresora el borde de cada etiqueta. */
-enum class MediaType(val displayName: String, val zplChar: Char) {
-    GAP("Con gap (etiquetas troqueladas)", 'Y'),
-    CONTINUOUS("Papel continuo", 'N'),
-    BLACK_MARK("Con marca negra", 'M'),
+enum class MediaType(@StringRes val labelRes: Int, val zplChar: Char) {
+    GAP(R.string.media_gap, 'Y'),
+    CONTINUOUS(R.string.media_continuous, 'N'),
+    BLACK_MARK(R.string.media_black_mark, 'M'),
 }
 
 /**

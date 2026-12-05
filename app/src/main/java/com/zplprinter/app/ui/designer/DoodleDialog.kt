@@ -1,5 +1,7 @@
 package com.zplprinter.app.ui.designer
 
+import com.zplprinter.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -76,7 +78,7 @@ fun DoodleDialog(onConfirm: (android.graphics.Bitmap) -> Unit, onCancel: () -> U
                     .verticalScroll(rememberScrollState())
                     .navigationBarsPadding(),
             ) {
-                ZplTopAppBar(title = "Dibujo libre", onBack = onCancel)
+                ZplTopAppBar(title = stringResource(R.string.doodle_title), onBack = onCancel)
 
                 Box(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
                     Canvas(
@@ -118,16 +120,16 @@ fun DoodleDialog(onConfirm: (android.graphics.Bitmap) -> Unit, onCancel: () -> U
                         onClick = { if (strokes.isNotEmpty()) strokes.removeAt(strokes.lastIndex) },
                         enabled = strokes.isNotEmpty(),
                         modifier = Modifier.weight(1f),
-                    ) { Text("Deshacer trazo") }
+                    ) { Text(stringResource(R.string.doodle_undo)) }
                     OutlinedButton(
                         onClick = { strokes.clear() },
                         enabled = strokes.isNotEmpty(),
                         modifier = Modifier.weight(1f),
-                    ) { Text("Borrar todo") }
+                    ) { Text(stringResource(R.string.doodle_clear)) }
                 }
 
                 Text(
-                    "Dibuja con el dedo sobre el lienzo blanco.",
+                    stringResource(R.string.doodle_hint),
                     modifier = Modifier.padding(16.dp),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -137,12 +139,12 @@ fun DoodleDialog(onConfirm: (android.graphics.Bitmap) -> Unit, onCancel: () -> U
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f)) { Text("Cancelar") }
+                    OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.action_cancel)) }
                     Button(
                         onClick = { onConfirm(renderStrokesToBitmap(strokes, canvasSizePx, strokeWidthPx)) },
                         enabled = strokes.isNotEmpty() && canvasSizePx.width > 0,
                         modifier = Modifier.weight(1f),
-                    ) { Text("Listo") }
+                    ) { Text(stringResource(R.string.action_done)) }
                 }
             }
         }

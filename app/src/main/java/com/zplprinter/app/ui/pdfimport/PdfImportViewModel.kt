@@ -1,5 +1,6 @@
 package com.zplprinter.app.ui.pdfimport
 
+import com.zplprinter.app.R
 import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
@@ -39,7 +40,7 @@ class PdfImportViewModel(application: Application) : AndroidViewModel(applicatio
             }
             _uiState.value = result.fold(
                 onSuccess = { images -> PdfImportUiState(images = images) },
-                onFailure = { error -> PdfImportUiState(errorMessage = error.message ?: "No se pudo leer el PDF") },
+                onFailure = { PdfImportUiState(errorMessage = getApplication<Application>().getString(R.string.pdf_read_error)) },
             )
         }
     }

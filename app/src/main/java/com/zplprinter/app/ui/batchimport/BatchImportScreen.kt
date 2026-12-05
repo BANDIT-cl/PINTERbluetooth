@@ -1,5 +1,7 @@
 package com.zplprinter.app.ui.batchimport
 
+import com.zplprinter.app.R
+import androidx.compose.ui.res.stringResource
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -65,17 +67,17 @@ fun BatchImportScreen(
     val printableCount = uiState.items.count { it.kind != BatchItemKind.UNSUPPORTED }
 
     Scaffold(
-        topBar = { ZplTopAppBar(title = "Imprimir varios archivos", onBack = onBack) }
+        topBar = { ZplTopAppBar(title = stringResource(R.string.batch_title), onBack = onBack) }
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp)) {
             when {
                 uiState.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
-                uiState.items.isEmpty() -> Text("No hay archivos para imprimir.")
+                uiState.items.isEmpty() -> Text(stringResource(R.string.batch_empty))
                 else -> {
                     Text(
-                        "${uiState.items.size} archivo(s). Se imprimen en el orden de la lista.",
+                        stringResource(R.string.batch_count, uiState.items.size),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(bottom = 8.dp),
                     )
@@ -92,13 +94,13 @@ fun BatchImportScreen(
                         if (uiState.isPrinting) {
                             CircularProgressIndicator(modifier = Modifier.height(20.dp))
                         } else {
-                            Text("Imprimir todo ($printableCount)")
+                            Text(stringResource(R.string.batch_print_all, printableCount))
                         }
                     }
                     if (uiState.allDone) {
                         val okCount = uiState.items.count { it.status == BatchItemStatus.OK }
                         Text(
-                            "$okCount de ${uiState.items.size} impresas correctamente.",
+                            stringResource(R.string.batch_result, okCount, uiState.items.size),
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.padding(top = 8.dp),
                         )
@@ -137,17 +139,18 @@ private fun BatchItemRow(item: BatchImportItem, enabled: Boolean, onRemove: () -
             )
         }
         when (item.status) {
-            BatchItemStatus.OK -> Icon(Icons.Filled.CheckCircle, contentDescription = "Impresa", tint = MaterialTheme.colorScheme.primary)
-            BatchItemStatus.ERROR -> Icon(Icons.Filled.Error, contentDescription = "Error", tint = MaterialTheme.colorScheme.error)
+            BatchItemStatus.OK -> Icon(Icons.Filled.CheckCircle, contentDescription = stringResource(R.string.batch_printed), tint = MaterialTheme.colorScheme.primary)
+            BatchItemStatus.ERROR -> Icon(Icons.Filled.Error, contentDescription = stringResource(R.string.error), tint = MaterialTheme.colorScheme.error)
             BatchItemStatus.PENDING -> IconButton(onClick = onRemove, enabled = enabled) {
-                Icon(Icons.Filled.Close, contentDescription = "Quitar \"${item.displayName}\" de la lista")
+                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.batch_remove_cd, item.displayName))
             }
         }
     }
 }
 
+@Composable
 private fun statusLabel(item: BatchImportItem): String = when (item.status) {
-    BatchItemStatus.PENDING -> if (item.kind == BatchItemKind.UNSUPPORTED) "Tipo no soportado, se omitirá" else "Pendiente"
-    BatchItemStatus.OK -> "Impresa"
-    BatchItemStatus.ERROR -> item.errorMessage ?: "Error al imprimir"
+    BatchItemStatus.PENDING -> if (item.kind == BatchItemKind.UNSUPPORTED) stringResource(R.string.batch_unsupported) else stringResource(R.string.batch_pending)
+    BatchItemStatus.OK -> stringResource(R.string.batch_printed)
+    BatchItemStatus.ERROR -> item.errorMessage ?: stringResource(R.string.print_error)
 }

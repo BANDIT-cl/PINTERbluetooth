@@ -1,5 +1,7 @@
 package com.zplprinter.app.ui.printer
 
+import com.zplprinter.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -51,12 +53,12 @@ fun PrintHistoryScreen(
     Scaffold(
         topBar = {
             ZplTopAppBar(
-                title = "Historial de impresión",
+                title = stringResource(R.string.history_title),
                 onBack = onBack,
                 actions = {
                     if (records.isNotEmpty()) {
                         IconButton(onClick = { confirmClear = true }) {
-                            Icon(Icons.Filled.Delete, contentDescription = "Borrar historial")
+                            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.history_clear))
                         }
                     }
                 },
@@ -70,7 +72,7 @@ fun PrintHistoryScreen(
                 verticalArrangement = Arrangement.Center,
             ) {
                 Text(
-                    "Todavía no imprimiste ninguna etiqueta.",
+                    stringResource(R.string.history_empty),
                     style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center,
                 )
@@ -85,13 +87,13 @@ fun PrintHistoryScreen(
     if (confirmClear) {
         AlertDialog(
             onDismissRequest = { confirmClear = false },
-            title = { Text("Borrar historial") },
-            text = { Text("¿Borrar todo el historial de impresión? Esta acción no se puede deshacer.") },
+            title = { Text(stringResource(R.string.history_clear)) },
+            text = { Text(stringResource(R.string.history_clear_confirm)) },
             confirmButton = {
-                TextButton(onClick = { onClear(); confirmClear = false }) { Text("Borrar") }
+                TextButton(onClick = { onClear(); confirmClear = false }) { Text(stringResource(R.string.action_delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmClear = false }) { Text("Cancelar") }
+                TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.action_cancel)) }
             },
         )
     }
@@ -109,7 +111,7 @@ private fun PrintRecordRow(record: PrintRecord) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     if (record.success) Icons.Filled.CheckCircle else Icons.Filled.Error,
-                    contentDescription = if (record.success) "Impresión exitosa" else "Error de impresión",
+                    contentDescription = if (record.success) stringResource(R.string.history_success) else stringResource(R.string.history_failed),
                     tint = if (record.success) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(end = 8.dp),
                 )

@@ -1,5 +1,7 @@
 package com.zplprinter.app.ui.printer
 
+import com.zplprinter.app.R
+import androidx.compose.ui.res.stringResource
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothDevice
 import androidx.compose.foundation.layout.Arrangement
@@ -61,7 +63,7 @@ fun PrinterConnectionScreen(
     var pendingForget by remember { mutableStateOf<PrinterProfile?>(null) }
 
     Scaffold(
-        topBar = { ZplTopAppBar(title = "Impresora", onBack = onBack) }
+        topBar = { ZplTopAppBar(title = stringResource(R.string.printer_title), onBack = onBack) }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -74,8 +76,8 @@ fun PrinterConnectionScreen(
             if (!hasBluetoothPermission) {
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Se necesita permiso de Bluetooth para buscar e imprimir.")
-                        Button(onClick = onRequestPermission) { Text("Conceder permiso") }
+                        Text(stringResource(R.string.bt_permission_needed))
+                        Button(onClick = onRequestPermission) { Text(stringResource(R.string.grant_permission)) }
                     }
                 }
             }
@@ -117,7 +119,7 @@ fun PrinterConnectionScreen(
                 if (uiState.isPrinting) {
                     CircularProgressIndicator(modifier = Modifier.height(20.dp))
                 } else {
-                    Text("Imprimir etiqueta de prueba")
+                    Text(stringResource(R.string.print_test_label))
                 }
             }
 
@@ -126,18 +128,18 @@ fun PrinterConnectionScreen(
                 enabled = uiState.connectionState == ConnectionState.CONNECTED && !uiState.isPrinting,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Imprimir muestra (texto + barras + QR + línea)")
+                Text(stringResource(R.string.print_sample))
             }
 
             uiState.lastPrintOk?.let { ok ->
                 Text(
-                    if (ok) "Operación enviada correctamente." else "Error: ${uiState.errorMessage}",
+                    if (ok) stringResource(R.string.printer_op_ok) else stringResource(R.string.error_with_detail, uiState.errorMessage.orEmpty()),
                     color = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
                 )
             }
 
             uiState.errorMessage?.takeIf { uiState.connectionState == ConnectionState.ERROR }?.let {
-                Text("Error de conexión: $it", color = MaterialTheme.colorScheme.error)
+                Text(stringResource(R.string.connection_error_detail, it), color = MaterialTheme.colorScheme.error)
             }
         }
     }
@@ -145,16 +147,16 @@ fun PrinterConnectionScreen(
     pendingForget?.let { profile ->
         AlertDialog(
             onDismissRequest = { pendingForget = null },
-            title = { Text("Olvidar impresora") },
-            text = { Text("¿Olvidar \"${profile.name}\"? Dejará de usarse automáticamente al compartir o imprimir.") },
+            title = { Text(stringResource(R.string.forget_printer_title)) },
+            text = { Text(stringResource(R.string.forget_printer_msg, profile.name)) },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.forgetProfile(profile)
                     pendingForget = null
-                }) { Text("Olvidar") }
+                }) { Text(stringResource(R.string.forget)) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingForget = null }) { Text("Cancelar") }
+                TextButton(onClick = { pendingForget = null }) { Text(stringResource(R.string.action_cancel)) }
             },
         )
     }
@@ -175,7 +177,7 @@ private fun SavedProfilesSection(
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Impresoras guardadas", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.saved_printers), style = MaterialTheme.typography.titleMedium)
             profiles.forEachIndexed { index, profile ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -186,9 +188,9 @@ private fun SavedProfilesSection(
                         Text(profile.name + if (profile.connectionType == ConnectionType.WIFI) " (Wi-Fi)" else "")
                         Text(
                             if (profile.macAddress == connectedAddress) {
-                                "Conectada ahora"
+                                stringResource(R.string.connected_now)
                             } else if (index == 0) {
-                                "Se usa automáticamente · ${formatLastConnected(profile.lastConnectedAt)}"
+                                stringResource(R.string.printer_auto_used, formatLastConnected(profile.lastConnectedAt))
                             } else {
                                 formatLastConnected(profile.lastConnectedAt)
                             },
@@ -197,10 +199,10 @@ private fun SavedProfilesSection(
                         )
                     }
                     if (profile.macAddress != connectedAddress) {
-                        TextButton(onClick = { onConnect(profile) }, enabled = !connecting) { Text("Conectar") }
+                        TextButton(onClick = { onConnect(profile) }, enabled = !connecting) { Text(stringResource(R.string.action_connect)) }
                     }
                     IconButton(onClick = { onForget(profile) }) {
-                        Icon(Icons.Filled.Delete, contentDescription = "Olvidar \"${profile.name}\"")
+                        Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.forget_printer_cd, profile.name))
                     }
                 }
             }
@@ -209,7 +211,7 @@ private fun SavedProfilesSection(
 }
 
 private fun formatLastConnected(epochMs: Long): String =
-    "Último uso: " + SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(Date(epochMs))
+    SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(Date(epochMs))
 
 @Composable
 private fun DeviceSection(
@@ -227,14 +229,14 @@ private fun DeviceSection(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text("Dispositivo", style = MaterialTheme.typography.titleMedium)
-                TextButton(onClick = onRefresh, enabled = hasPermission) { Text("Actualizar") }
+                Text(stringResource(R.string.device), style = MaterialTheme.typography.titleMedium)
+                TextButton(onClick = onRefresh, enabled = hasPermission) { Text(stringResource(R.string.refresh)) }
             }
 
             uiState.rememberedPrinterName?.let { name ->
                 if (uiState.connectionState != ConnectionState.CONNECTED) {
                     Text(
-                        "Impresora recordada: $name (se usará automáticamente al compartir una etiqueta ZPL)",
+                        stringResource(R.string.remembered_printer, name),
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
@@ -243,24 +245,24 @@ private fun DeviceSection(
             val isBluetoothTransport = uiState.connectionType == ConnectionType.BLUETOOTH
             when {
                 uiState.connectionState == ConnectionState.CONNECTED && isBluetoothTransport -> {
-                    Text("Conectado a: ${safeDeviceLabel(uiState.selectedDevice)}")
-                    OutlinedButton(onClick = onDisconnect) { Text("Desconectar") }
+                    Text(stringResource(R.string.connected_to, safeDeviceLabel(uiState.selectedDevice)))
+                    OutlinedButton(onClick = onDisconnect) { Text(stringResource(R.string.action_disconnect)) }
                 }
                 uiState.connectionState == ConnectionState.CONNECTING && isBluetoothTransport -> {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(modifier = Modifier.height(20.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Conectando a ${safeDeviceLabel(uiState.selectedDevice)}...")
+                        Text(stringResource(R.string.connecting_to, safeDeviceLabel(uiState.selectedDevice)))
                     }
                 }
                 else -> {
                     if (!hasPermission) {
-                        Text("Concede el permiso de Bluetooth para ver e imprimir dispositivos.")
+                        Text(stringResource(R.string.bt_permission_to_list))
                     } else {
                         if (uiState.bondedDevices.isEmpty()) {
-                            Text("No hay dispositivos emparejados.")
+                            Text(stringResource(R.string.no_paired))
                         } else {
-                            Text("Emparejados:", style = MaterialTheme.typography.labelMedium)
+                            Text(stringResource(R.string.paired), style = MaterialTheme.typography.labelMedium)
                             DeviceListColumn(devices = uiState.bondedDevices, onSelectDevice = onSelectDevice)
                         }
 
@@ -269,21 +271,21 @@ private fun DeviceSection(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text("Dispositivos nuevos:", style = MaterialTheme.typography.labelMedium)
+                            Text(stringResource(R.string.new_devices), style = MaterialTheme.typography.labelMedium)
                             if (uiState.isScanning) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     CircularProgressIndicator(modifier = Modifier.height(16.dp))
                                     Spacer(Modifier.width(8.dp))
-                                    TextButton(onClick = onStopScan) { Text("Detener") }
+                                    TextButton(onClick = onStopScan) { Text(stringResource(R.string.stop)) }
                                 }
                             } else {
-                                TextButton(onClick = onScan) { Text("Buscar") }
+                                TextButton(onClick = onScan) { Text(stringResource(R.string.search)) }
                             }
                         }
 
                         if (!uiState.isScanning && uiState.discoveredDevices.isEmpty()) {
                             Text(
-                                "Pulsa \"Buscar\" para detectar impresoras cercanas no emparejadas todavía.",
+                                stringResource(R.string.scan_hint),
                                 style = MaterialTheme.typography.bodySmall
                             )
                         } else {
@@ -307,7 +309,7 @@ internal fun DeviceListColumn(devices: List<BluetoothDevice>, onSelectDevice: (B
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(safeDeviceLabel(device))
-                TextButton(onClick = { onSelectDevice(device) }) { Text("Conectar") }
+                TextButton(onClick = { onSelectDevice(device) }) { Text(stringResource(R.string.action_connect)) }
             }
         }
     }
@@ -332,11 +334,11 @@ private fun WifiSection(
 
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Impresora Wi-Fi", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.wifi_printer), style = MaterialTheme.typography.titleMedium)
 
             if (connectedViaWifi) {
-                Text("Conectado a: ${uiState.wifiTarget}")
-                OutlinedButton(onClick = onDisconnect) { Text("Desconectar") }
+                Text(stringResource(R.string.connected_to, uiState.wifiTarget.orEmpty()))
+                OutlinedButton(onClick = onDisconnect) { Text(stringResource(R.string.action_disconnect)) }
             } else {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -345,7 +347,7 @@ private fun WifiSection(
                     OutlinedTextField(
                         value = ipAddress,
                         onValueChange = { ipAddress = it },
-                        label = { Text("Dirección IP") },
+                        label = { Text(stringResource(R.string.ip_address)) },
                         placeholder = { Text("192.168.1.100") },
                         singleLine = true,
                         modifier = Modifier.weight(2f),
@@ -353,7 +355,7 @@ private fun WifiSection(
                     OutlinedTextField(
                         value = portText,
                         onValueChange = { portText = it.filter(Char::isDigit) },
-                        label = { Text("Puerto") },
+                        label = { Text(stringResource(R.string.port)) },
                         singleLine = true,
                         modifier = Modifier.weight(1f),
                     )
@@ -369,7 +371,7 @@ private fun WifiSection(
                     if (connectingViaWifi) {
                         CircularProgressIndicator(modifier = Modifier.height(20.dp))
                     } else {
-                        Text("Conectar por Wi-Fi")
+                        Text(stringResource(R.string.connect_wifi))
                     }
                 }
             }

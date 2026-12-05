@@ -1,5 +1,7 @@
 package com.zplprinter.app.ui.components
 
+import com.zplprinter.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material.icons.Icons
@@ -42,7 +44,7 @@ fun ZplTopAppBar(
         navigationIcon = {
             onBack?.let { back ->
                 IconButton(onClick = back) {
-                    Icon(Icons.Filled.ArrowBack, contentDescription = "Volver")
+                    Icon(Icons.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
                 }
             }
         },

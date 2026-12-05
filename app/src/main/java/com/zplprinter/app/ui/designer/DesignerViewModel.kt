@@ -1,5 +1,6 @@
 package com.zplprinter.app.ui.designer
 
+import com.zplprinter.app.R
 import android.app.Application
 import android.graphics.Bitmap
 import androidx.lifecycle.AndroidViewModel
@@ -29,7 +30,7 @@ class DesignerViewModel(application: Application) : AndroidViewModel(application
     private val labelRepository = LabelRepository(AppDatabase.getInstance(application).labelDao())
 
     private val _label = MutableStateFlow(
-        Label(name = "Nueva etiqueta", widthMm = 100f, heightMm = 100f, dpi = ZplConstants.DEFAULT_DPI)
+        Label(name = application.getString(R.string.new_label_name), widthMm = 100f, heightMm = 100f, dpi = ZplConstants.DEFAULT_DPI)
     )
     val label: StateFlow<Label> = _label.asStateFlow()
 
@@ -76,7 +77,7 @@ class DesignerViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun addText() {
-        addElement(LabelElement.TextElement(id = newId(), xMm = 5f, yMm = 5f, text = "Texto"))
+        addElement(LabelElement.TextElement(id = newId(), xMm = 5f, yMm = 5f, text = getApplication<Application>().getString(R.string.default_text)))
     }
 
     fun addBarcode() {

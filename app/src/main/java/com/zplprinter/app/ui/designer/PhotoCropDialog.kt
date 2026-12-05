@@ -1,5 +1,7 @@
 package com.zplprinter.app.ui.designer
 
+import com.zplprinter.app.R
+import androidx.compose.ui.res.stringResource
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -87,7 +89,7 @@ fun PhotoCropDialog(uri: Uri, onConfirm: (Bitmap) -> Unit, onCancel: () -> Unit)
                     .verticalScroll(rememberScrollState())
                     .navigationBarsPadding(),
             ) {
-                ZplTopAppBar(title = "Recortar imagen", onBack = onCancel)
+                ZplTopAppBar(title = stringResource(R.string.crop_title), onBack = onCancel)
 
                 if (bitmap == null) {
                     Box(modifier = Modifier.fillMaxWidth().height(300.dp), contentAlignment = Alignment.Center) {
@@ -166,7 +168,7 @@ fun PhotoCropDialog(uri: Uri, onConfirm: (Bitmap) -> Unit, onCancel: () -> Unit)
                     }
 
                     Text(
-                        "Arrastra las esquinas celestes para elegir qué parte de la foto usar.",
+                        stringResource(R.string.crop_hint),
                         modifier = Modifier.padding(horizontal = 16.dp),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -176,7 +178,7 @@ fun PhotoCropDialog(uri: Uri, onConfirm: (Bitmap) -> Unit, onCancel: () -> Unit)
                         modifier = Modifier.fillMaxWidth().padding(16.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f)) { Text("Cancelar") }
+                        OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.action_cancel)) }
                         Button(
                             onClick = {
                                 val scaleX = bitmap.width / boxSizePx.width.toFloat()
@@ -193,7 +195,7 @@ fun PhotoCropDialog(uri: Uri, onConfirm: (Bitmap) -> Unit, onCancel: () -> Unit)
                             },
                             enabled = initialized,
                             modifier = Modifier.weight(1f),
-                        ) { Text("Listo") }
+                        ) { Text(stringResource(R.string.action_done)) }
                     }
                 }
             }

@@ -1,5 +1,8 @@
 package com.zplprinter.app.ui.quickprint
 
+import androidx.annotation.StringRes
+import com.zplprinter.app.R
+import androidx.compose.ui.res.stringResource
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -67,10 +70,10 @@ import com.zplprinter.app.zpl.LabelCommandGenerator
 import com.zplprinter.app.zpl.PrintSettings
 import com.zplprinter.app.zpl.ZplConstants
 
-private enum class QuickPrintTab(val label: String, val icon: ImageVector) {
-    TEXT("Texto", Icons.Filled.TextFields),
-    IMAGE("Imagen", Icons.Filled.ImageIcon),
-    QR("QR", Icons.Filled.QrCode),
+private enum class QuickPrintTab(@StringRes val label: Int, val icon: ImageVector) {
+    TEXT(R.string.default_text, Icons.Filled.TextFields),
+    IMAGE(R.string.tool_image, Icons.Filled.ImageIcon),
+    QR(R.string.tab_qr, Icons.Filled.QrCode),
 }
 
 /**
@@ -96,7 +99,7 @@ fun QuickPrintScreen(
     var selectedHeightMm by rememberSaveable { mutableFloatStateOf(heightMm) }
 
     Scaffold(
-        topBar = { ZplTopAppBar(title = "Impresión rápida", onBack = onBack) }
+        topBar = { ZplTopAppBar(title = stringResource(R.string.quick_print_title), onBack = onBack) }
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
             Column(modifier = Modifier.fillMaxWidth().padding(16.dp, 16.dp, 16.dp, 0.dp)) {
@@ -112,7 +115,7 @@ fun QuickPrintScreen(
                     Tab(
                         selected = selectedTab == tab,
                         onClick = { selectedTab = tab },
-                        text = { Text(tab.label) },
+                        text = { Text(stringResource(tab.label)) },
                         icon = { Icon(tab.icon, contentDescription = null) },
                     )
                 }
@@ -127,7 +130,6 @@ fun QuickPrintScreen(
     }
 }
 
-private const val QUICK_PRINT_MANUAL_OPTION_LABEL = "Personalizado..."
 
 /** Selector de tamaño de etiqueta propio de Impresión rápida: parte del tamaño de papel configurado pero permite cambiarlo solo para esta impresión. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -146,7 +148,7 @@ private fun QuickPrintSizePicker(
     var manualHeightText by rememberSaveable { mutableStateOf(heightMm.toInt().toString()) }
 
     val currentLabel = matchingPreset?.label
-        ?: if (isManual) QUICK_PRINT_MANUAL_OPTION_LABEL else "${widthMm.toInt()} x ${heightMm.toInt()} mm"
+        ?: if (isManual) stringResource(R.string.size_custom) else "${widthMm.toInt()} x ${heightMm.toInt()} mm"
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
@@ -154,7 +156,7 @@ private fun QuickPrintSizePicker(
                 value = currentLabel,
                 onValueChange = {},
                 readOnly = true,
-                label = { Text("Tamaño de esta etiqueta") },
+                label = { Text(stringResource(R.string.qp_label_size)) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                 modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth()
             )
@@ -170,7 +172,7 @@ private fun QuickPrintSizePicker(
                     )
                 }
                 DropdownMenuItem(
-                    text = { Text(QUICK_PRINT_MANUAL_OPTION_LABEL) },
+                    text = { Text(stringResource(R.string.size_custom)) },
                     onClick = {
                         isManual = true
                         expanded = false
@@ -184,13 +186,13 @@ private fun QuickPrintSizePicker(
                 OutlinedTextField(
                     value = manualWidthText,
                     onValueChange = { manualWidthText = it.filter(Char::isDigit) },
-                    label = { Text("Ancho (mm)") },
+                    label = { Text(stringResource(R.string.width_mm)) },
                     modifier = Modifier.weight(1f)
                 )
                 OutlinedTextField(
                     value = manualHeightText,
                     onValueChange = { manualHeightText = it.filter(Char::isDigit) },
-                    label = { Text("Alto (mm)") },
+                    label = { Text(stringResource(R.string.height_mm)) },
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -204,7 +206,7 @@ private fun QuickPrintSizePicker(
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Aplicar tamaño")
+                Text(stringResource(R.string.action_apply_size))
             }
         }
     }
@@ -230,27 +232,27 @@ private fun TextQuickPrintTab(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
-            "Escribe el texto: se imprime ajustado al tamaño elegido arriba (${widthMm.toInt()}x${heightMm.toInt()}mm), sin abrir el diseñador.",
+            stringResource(R.string.qp_text_hint, widthMm.toInt(), heightMm.toInt()),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         OutlinedTextField(
             value = text,
             onValueChange = { text = it },
-            label = { Text("Texto") },
+            label = { Text(stringResource(R.string.default_text)) },
             minLines = 4,
             modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp),
         )
-        Text("Tamaño de letra: ${fontHeightMm.toInt()} mm")
+        Text(stringResource(R.string.qp_font_size, fontHeightMm.toInt()))
         Slider(value = fontHeightMm, onValueChange = { fontHeightMm = it }, valueRange = 3f..30f)
 
-        Text("Vista previa de la etiqueta", style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(R.string.label_preview), style = MaterialTheme.typography.labelMedium)
         LabelPreviewBox(widthMm = widthMm, heightMm = heightMm) {
             val fontSizeSp = with(LocalDensity.current) {
                 (maxHeight * (fontHeightMm / heightMm).coerceIn(0.05f, 1f)).toSp()
             }
             Text(
-                text = text.ifBlank { "Texto" },
+                text = text.ifBlank { stringResource(R.string.default_text) },
                 color = Color.Black,
                 fontSize = fontSizeSp,
                 textAlign = TextAlign.Center,
@@ -258,14 +260,15 @@ private fun TextQuickPrintTab(
             )
         }
 
+        val defaultText = stringResource(R.string.default_text)
         Button(
             onClick = {
                 val command = LabelCommandGenerator.buildTextLabel(text, widthMm, heightMm, dpi, fontHeightMm, printSettings, printerLanguage)
-                onPrint(command, text.take(40).ifBlank { "Texto" })
+                onPrint(command, text.take(40).ifBlank { defaultText })
             },
             enabled = !isPrinting && text.isNotBlank(),
             modifier = Modifier.fillMaxWidth(),
-        ) { Text(if (isPrinting) "Imprimiendo…" else "Imprimir") }
+        ) { Text(if (isPrinting) stringResource(R.string.printing) else stringResource(R.string.action_print)) }
 
         PrintResultText(lastPrintOk, printerErrorMessage)
     }
@@ -305,35 +308,36 @@ private fun ImageQuickPrintTab(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
-            "Elige una foto: se recorta, se convierte a blanco y negro y se imprime ajustada al tamaño elegido arriba (${widthMm.toInt()}x${heightMm.toInt()}mm), sin abrir el diseñador.",
+            stringResource(R.string.qp_image_hint, widthMm.toInt(), heightMm.toInt()),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         OutlinedButton(onClick = { pickLauncher.launch("image/*") }, modifier = Modifier.fillMaxWidth()) {
-            Text("Elegir foto")
+            Text(stringResource(R.string.qp_pick_photo))
         }
 
         if (croppedBitmap != null) {
-            Text("Tamaño de la imagen: ${(imageScale * 100).toInt()}%")
+            Text(stringResource(R.string.qp_image_size, (imageScale * 100).toInt()))
             Slider(value = imageScale, onValueChange = { imageScale = it }, valueRange = 0.2f..1f)
         }
 
         preview?.let { bitmap ->
-            Text("Vista previa de la etiqueta", style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.label_preview), style = MaterialTheme.typography.labelMedium)
             LabelPreviewBox(widthMm = widthMm, heightMm = heightMm) {
                 Image(
                     bitmap = bitmap.asImageBitmap(),
-                    contentDescription = "Vista previa",
+                    contentDescription = stringResource(R.string.cd_preview),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
 
+        val imageDescription = stringResource(R.string.tool_image)
         Button(
-            onClick = { pendingZpl?.let { onPrint(it, "Imagen") } },
+            onClick = { pendingZpl?.let { onPrint(it, imageDescription) } },
             enabled = !isPrinting && pendingZpl != null,
             modifier = Modifier.fillMaxWidth(),
-        ) { Text(if (isPrinting) "Imprimiendo…" else "Imprimir") }
+        ) { Text(if (isPrinting) stringResource(R.string.printing) else stringResource(R.string.action_print)) }
 
         PrintResultText(lastPrintOk, printerErrorMessage)
     }
@@ -370,21 +374,21 @@ private fun QrQuickPrintTab(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
-            "Escribe el contenido (link, texto, lo que sea): se imprime como QR al tamaño elegido arriba (${widthMm.toInt()}x${heightMm.toInt()}mm), sin abrir el diseñador.",
+            stringResource(R.string.qp_qr_hint, widthMm.toInt(), heightMm.toInt()),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         OutlinedTextField(
             value = data,
             onValueChange = { data = it },
-            label = { Text("Contenido del QR") },
+            label = { Text(stringResource(R.string.qr_content)) },
             modifier = Modifier.fillMaxWidth(),
         )
 
-        Text("Tamaño del QR: ${(qrScale * 100).toInt()}%")
+        Text(stringResource(R.string.qp_qr_size, (qrScale * 100).toInt()))
         Slider(value = qrScale, onValueChange = { qrScale = it }, valueRange = 0.2f..1f)
 
-        Text("Vista previa de la etiqueta", style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(R.string.label_preview), style = MaterialTheme.typography.labelMedium)
         LabelPreviewBox(widthMm = widthMm, heightMm = heightMm) {
             if (data.isNotBlank()) {
                 val qrPreview = remember(data) { runCatching { generateQrPreview(data) }.getOrNull() }
@@ -392,7 +396,7 @@ private fun QrQuickPrintTab(
                     val qrSize = minOf(maxWidth, maxHeight) * 0.7f * qrScale
                     Image(
                         bitmap = bitmap.asImageBitmap(),
-                        contentDescription = "Vista previa del QR",
+                        contentDescription = stringResource(R.string.cd_qr_preview),
                         modifier = Modifier.size(qrSize),
                     )
                 }
@@ -406,7 +410,7 @@ private fun QrQuickPrintTab(
             },
             enabled = !isPrinting && data.isNotBlank(),
             modifier = Modifier.fillMaxWidth(),
-        ) { Text(if (isPrinting) "Imprimiendo…" else "Imprimir") }
+        ) { Text(if (isPrinting) stringResource(R.string.printing) else stringResource(R.string.action_print)) }
 
         PrintResultText(lastPrintOk, printerErrorMessage)
     }
@@ -436,7 +440,7 @@ private fun LabelPreviewBox(
 private fun PrintResultText(lastPrintOk: Boolean?, printerErrorMessage: String?) {
     lastPrintOk?.let { ok ->
         Text(
-            if (ok) "Impresión enviada." else (printerErrorMessage ?: "Error al imprimir"),
+            if (ok) stringResource(R.string.print_sent) else (printerErrorMessage ?: stringResource(R.string.print_error)),
             color = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
         )
     }

@@ -1,5 +1,7 @@
 package com.zplprinter.app.ui.printer
 
+import com.zplprinter.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,7 +35,7 @@ fun MaintenanceScreen(
     onQueryStatus: () -> Unit,
 ) {
     Scaffold(
-        topBar = { ZplTopAppBar(title = "Mantenimiento", onBack = onBack) }
+        topBar = { ZplTopAppBar(title = stringResource(R.string.maintenance_title), onBack = onBack) }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -43,22 +45,22 @@ fun MaintenanceScreen(
         ) {
             if (!connected) {
                 Text(
-                    "Conecta una impresora primero para calibrar o consultar su estado.",
+                    stringResource(R.string.maint_connect_first),
                     modifier = Modifier.fillMaxWidth().padding(20.dp),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
 
             ActionRow(
-                title = if (isCalibrating) "Calibrando…" else "Calibrar sensor de papel",
-                subtitle = "Autocalibración de gap/marca negra (~JC)",
+                title = if (isCalibrating) stringResource(R.string.maint_calibrating) else stringResource(R.string.maint_calibrate),
+                subtitle = stringResource(R.string.maint_calibrate_sub),
                 icon = Icons.Filled.Build,
                 enabled = connected && !isCalibrating,
                 onClick = onCalibrate,
             )
 
             ActionRow(
-                title = if (isQueryingStatus) "Consultando…" else "Consultar estado de la impresora",
+                title = if (isQueryingStatus) stringResource(R.string.maint_querying) else stringResource(R.string.maint_query),
                 subtitle = "Host Status Return (~HS)",
                 icon = Icons.Filled.Info,
                 enabled = connected && !isQueryingStatus,
@@ -67,7 +69,7 @@ fun MaintenanceScreen(
 
             printerStatus?.let {
                 Text(
-                    "Respuesta de la impresora:\n$it",
+                    stringResource(R.string.maint_response, it),
                     modifier = Modifier.fillMaxWidth().padding(20.dp),
                     style = MaterialTheme.typography.bodySmall,
                 )
@@ -75,7 +77,7 @@ fun MaintenanceScreen(
 
             errorMessage?.let {
                 Text(
-                    "Error: $it",
+                    stringResource(R.string.error_with_detail, it),
                     modifier = Modifier.fillMaxWidth().padding(20.dp),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,

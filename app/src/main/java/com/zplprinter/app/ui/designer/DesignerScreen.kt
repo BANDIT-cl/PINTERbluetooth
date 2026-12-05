@@ -1,5 +1,8 @@
 package com.zplprinter.app.ui.designer
 
+import androidx.annotation.StringRes
+import com.zplprinter.app.R
+import androidx.compose.ui.res.stringResource
 import android.Manifest
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -149,16 +152,18 @@ fun DesignerScreen(
     }
 
     val context = LocalContext.current
+    val scanPrompt = stringResource(R.string.scan_prompt)
+    val defaultLabelName = stringResource(R.string.label_default_name)
     val scanLauncher = rememberLauncherForActivityResult(ScanContract()) { result ->
         result.contents?.let { data -> viewModel.addScannedCode(data, result.formatName) }
     }
     val cameraPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) scanLauncher.launch(buildScanOptions())
+        if (granted) scanLauncher.launch(buildScanOptions(scanPrompt))
     }
     fun startScan() {
         val hasCameraPermission = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
         if (hasCameraPermission) {
-            scanLauncher.launch(buildScanOptions())
+            scanLauncher.launch(buildScanOptions(scanPrompt))
         } else {
             cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
         }
@@ -166,21 +171,21 @@ fun DesignerScreen(
 
     fun printNow() {
         val settings = PrintSettings(copies = copies, printSpeed = printSpeed, darkness = darkness, mediaType = mediaType)
-        onPrint(LabelCommandGenerator.generate(label, settings, printerLanguage), label.name.ifBlank { "Etiqueta" })
+        onPrint(LabelCommandGenerator.generate(label, settings, printerLanguage), label.name.ifBlank { defaultLabelName })
     }
 
     Scaffold(
         topBar = {
             ZplTopAppBar(
-                title = label.name.ifBlank { "Etiqueta" },
+                title = label.name.ifBlank { stringResource(R.string.label_default_name) },
                 subtitle = "${label.widthMm.toInt()}x${label.heightMm.toInt()}(mm)",
                 onBack = onBack,
                 actions = {
                     IconButton(onClick = { showRenameDialog = true }) {
-                        Icon(Icons.Filled.Edit, contentDescription = "Cambiar nombre de la etiqueta")
+                        Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.cd_rename_label))
                     }
                     IconButton(onClick = onOpenSettings) {
-                        Icon(Icons.Filled.Settings, contentDescription = "Ajustes de impresión")
+                        Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.print_settings_title))
                     }
                 }
             )
@@ -252,18 +257,18 @@ fun DesignerScreen(
                         CircularProgressIndicator(modifier = Modifier.height(18.dp))
                     } else {
                         Icon(Icons.Filled.Save, contentDescription = null, modifier = Modifier.padding(end = 4.dp))
-                        Text("Guardar")
+                        Text(stringResource(R.string.action_save))
                     }
                 }
                 Button(onClick = { printNow() }, modifier = Modifier.weight(1f)) {
                     Icon(Icons.Filled.Print, contentDescription = null, modifier = Modifier.padding(end = 4.dp))
-                    Text("Imprimir")
+                    Text(stringResource(R.string.action_print))
                 }
             }
 
             lastSaveOk?.let { ok ->
                 Text(
-                    if (ok) "Etiqueta guardada. Puedes encontrarla en \"Mis etiquetas\"." else "No se pudo guardar la etiqueta.",
+                    if (ok) stringResource(R.string.designer_saved) else stringResource(R.string.designer_save_failed),
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                     color = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
@@ -308,9 +313,10 @@ fun DesignerScreen(
 @Composable
 private fun RenameLabelDialog(currentName: String, onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
     var text by rememberSaveable { mutableStateOf(currentName) }
+    val defaultName = stringResource(R.string.label_default_name)
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Nombre de la etiqueta") },
+        title = { Text(stringResource(R.string.label_name_title)) },
         text = {
             OutlinedTextField(
                 value = text,
@@ -320,10 +326,10 @@ private fun RenameLabelDialog(currentName: String, onConfirm: (String) -> Unit, 
             )
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(text.ifBlank { "Etiqueta" }) }) { Text("Guardar") }
+            TextButton(onClick = { onConfirm(text.ifBlank { defaultName }) }) { Text(stringResource(R.string.action_save)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancelar") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
@@ -358,19 +364,19 @@ private fun EditActionsRow(
             .padding(horizontal = 4.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        EditActionButton(Icons.Filled.Undo, "Deshacer", enabled = canUndo, onClick = onUndo)
-        EditActionButton(Icons.Filled.Redo, "Adelante", enabled = canRedo, onClick = onRedo)
-        EditActionButton(Icons.Filled.ContentCopy, "Copiar", enabled = hasSelection, onClick = onDuplicate)
-        EditActionButton(Icons.Filled.Delete, "Borrar", enabled = hasSelection, onClick = onDelete)
+        EditActionButton(Icons.Filled.Undo, stringResource(R.string.edit_undo), enabled = canUndo, onClick = onUndo)
+        EditActionButton(Icons.Filled.Redo, stringResource(R.string.edit_redo), enabled = canRedo, onClick = onRedo)
+        EditActionButton(Icons.Filled.ContentCopy, stringResource(R.string.edit_copy), enabled = hasSelection, onClick = onDuplicate)
+        EditActionButton(Icons.Filled.Delete, stringResource(R.string.action_delete), enabled = hasSelection, onClick = onDelete)
         EditActionButton(
             icon = if (locked) Icons.Filled.Lock else Icons.Filled.LockOpen,
-            label = if (locked) "Desbloq." else "Cierre",
+            label = if (locked) stringResource(R.string.edit_unlock) else stringResource(R.string.edit_lock),
             enabled = hasSelection,
             onClick = onToggleLock,
         )
-        EditActionButton(Icons.Filled.RotateRight, "Rotar", enabled = hasSelection && !locked, onClick = onRotate)
-        EditActionButton(Icons.Filled.ZoomIn, "Ampliar", enabled = hasSelection && !locked, onClick = onScaleUp)
-        EditActionButton(Icons.Filled.ZoomOut, "Reducir", enabled = hasSelection && !locked, onClick = onScaleDown)
+        EditActionButton(Icons.Filled.RotateRight, stringResource(R.string.edit_rotate), enabled = hasSelection && !locked, onClick = onRotate)
+        EditActionButton(Icons.Filled.ZoomIn, stringResource(R.string.edit_zoom_in), enabled = hasSelection && !locked, onClick = onScaleUp)
+        EditActionButton(Icons.Filled.ZoomOut, stringResource(R.string.edit_zoom_out), enabled = hasSelection && !locked, onClick = onScaleDown)
     }
 }
 
@@ -406,26 +412,26 @@ private fun InsertionGrid(
 ) {
     Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            InsertionTool(Icons.Filled.TextFields, "Texto", enabled = true, onClick = onAddText)
+            InsertionTool(Icons.Filled.TextFields, stringResource(R.string.default_text), enabled = true, onClick = onAddText)
             InsertionTool(Icons.Filled.ViewWeek, "1D", enabled = true, onClick = onAddBarcode)
             InsertionTool(Icons.Filled.QrCode, "2D", enabled = true, onClick = onAddQr)
-            InsertionTool(Icons.Filled.HorizontalRule, "Línea", enabled = true, onClick = onAddLine)
-            InsertionTool(Icons.Filled.CropSquare, "Forma", enabled = true, onClick = onAddShape)
+            InsertionTool(Icons.Filled.HorizontalRule, stringResource(R.string.tool_line), enabled = true, onClick = onAddLine)
+            InsertionTool(Icons.Filled.CropSquare, stringResource(R.string.tool_shape), enabled = true, onClick = onAddShape)
         }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            InsertionTool(Icons.Filled.CalendarToday, "Fecha", enabled = true, onClick = onAddDate)
-            InsertionTool(Icons.Filled.Collections, "Material", enabled = false, onClick = {})
-            InsertionTool(Icons.Filled.Image, "Imagen", enabled = true, onClick = onAddImage)
-            InsertionTool(Icons.Filled.Brush, "Graffiti", enabled = true, onClick = onAddDoodle)
-            InsertionTool(Icons.Filled.CameraAlt, "Escaneo", enabled = true, onClick = onAddScan)
+            InsertionTool(Icons.Filled.CalendarToday, stringResource(R.string.tool_date), enabled = true, onClick = onAddDate)
+            InsertionTool(Icons.Filled.Collections, stringResource(R.string.tool_material), enabled = false, onClick = {})
+            InsertionTool(Icons.Filled.Image, stringResource(R.string.tool_image), enabled = true, onClick = onAddImage)
+            InsertionTool(Icons.Filled.Brush, stringResource(R.string.tool_doodle), enabled = true, onClick = onAddDoodle)
+            InsertionTool(Icons.Filled.CameraAlt, stringResource(R.string.tool_scan), enabled = true, onClick = onAddScan)
         }
     }
 }
 
 /** Formatos de 1D y 2D habituales en etiquetas de despacho; ZXing decide solo cuál matchea el código. */
-private fun buildScanOptions(): ScanOptions = ScanOptions().apply {
+private fun buildScanOptions(prompt: String): ScanOptions = ScanOptions().apply {
     setDesiredBarcodeFormats(ScanOptions.ALL_CODE_TYPES)
-    setPrompt("Apunta al código de barras o QR")
+    setPrompt(prompt)
     setBeepEnabled(true)
     setOrientationLocked(true)
 }
@@ -455,13 +461,13 @@ private fun CopiesRow(copies: Int, onCopiesChange: (Int) -> Unit) {
         modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text("Copias:", modifier = Modifier.padding(top = 12.dp))
+        Text(stringResource(R.string.copies_label), modifier = Modifier.padding(top = 12.dp))
         IconButton(onClick = { onCopiesChange(copies - 1) }) {
-            Icon(Icons.Filled.Remove, contentDescription = "Menos copias")
+            Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.cd_fewer_copies))
         }
         Text(copies.toString(), modifier = Modifier.padding(top = 12.dp))
         IconButton(onClick = { onCopiesChange(copies + 1) }) {
-            Icon(Icons.Filled.Add, contentDescription = "Más copias")
+            Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.cd_more_copies))
         }
     }
 }
@@ -603,7 +609,7 @@ private fun ElementView(
 
         if (element.locked) {
             Box(modifier = Modifier.align(Alignment.TopStart).size(16.dp).background(MaterialTheme.colorScheme.error)) {
-                Icon(Icons.Filled.Lock, contentDescription = "Bloqueado", tint = Color.White, modifier = Modifier.size(16.dp))
+                Icon(Icons.Filled.Lock, contentDescription = stringResource(R.string.cd_locked), tint = Color.White, modifier = Modifier.size(16.dp))
             }
         }
 
@@ -625,7 +631,7 @@ private fun ElementView(
 }
 
 /** Pestañas del panel de propiedades, al estilo Contenido/Estilo/Alinear de apps de etiquetado comerciales. */
-private enum class PropertyTab(val label: String) { CONTENT("Contenido"), STYLE("Estilo"), ALIGN("Alinear") }
+private enum class PropertyTab(@StringRes val label: Int) { CONTENT(R.string.tab_content), STYLE(R.string.tab_style), ALIGN(R.string.tab_align) }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -639,7 +645,7 @@ private fun PropertyPanel(element: LabelElement, viewModel: DesignerViewModel) {
                     Tab(
                         selected = selectedTab == tab,
                         onClick = { selectedTab = tab },
-                        text = { Text(tab.label) },
+                        text = { Text(stringResource(tab.label)) },
                     )
                 }
             }
@@ -660,13 +666,13 @@ private fun ContentTab(element: LabelElement, viewModel: DesignerViewModel) {
         is LabelElement.BarcodeElement -> OutlinedTextField(
             value = element.data,
             onValueChange = { viewModel.updateBarcodeData(element.id, it) },
-            label = { Text("Datos del código de barras") },
+            label = { Text(stringResource(R.string.barcode_data)) },
             modifier = Modifier.fillMaxWidth(),
         )
         is LabelElement.QrElement -> OutlinedTextField(
             value = element.data,
             onValueChange = { viewModel.updateQrData(element.id, it) },
-            label = { Text("Contenido del QR") },
+            label = { Text(stringResource(R.string.qr_content)) },
             modifier = Modifier.fillMaxWidth(),
         )
         is LabelElement.ShapeElement -> {
@@ -677,7 +683,7 @@ private fun ContentTab(element: LabelElement, viewModel: DesignerViewModel) {
                     widthText = text.filter(Char::isDigit)
                     widthText.toFloatOrNull()?.let { viewModel.updateLineWidth(element.id, it) }
                 },
-                label = { Text("Ancho (mm)") },
+                label = { Text(stringResource(R.string.width_mm)) },
                 modifier = Modifier.fillMaxWidth(),
             )
             // "Línea" siempre tiene alto 0 (no se expone); "Forma" sí lo necesita, si no queda
@@ -691,13 +697,13 @@ private fun ContentTab(element: LabelElement, viewModel: DesignerViewModel) {
                         heightText = text.filter(Char::isDigit)
                         heightText.toFloatOrNull()?.let { viewModel.updateShapeHeight(element.id, it) }
                     },
-                    label = { Text("Alto (mm)") },
+                    label = { Text(stringResource(R.string.height_mm)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
         is LabelElement.ImageElement -> Text(
-            "Arrastra la esquina para cambiar el tamaño, o \"Rotar\" en la pestaña Alinear.",
+            stringResource(R.string.designer_resize_hint),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -707,22 +713,22 @@ private fun ContentTab(element: LabelElement, viewModel: DesignerViewModel) {
 @Composable
 private fun TextContentTab(element: LabelElement.TextElement, viewModel: DesignerViewModel) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Tipo de datos", style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(R.string.data_type), style = MaterialTheme.typography.labelMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SegmentedOption(
-                label = "Texto",
+                label = stringResource(R.string.default_text),
                 selected = element.dataType == TextDataType.STATIC,
                 onClick = { viewModel.updateTextDataType(element.id, TextDataType.STATIC) },
                 modifier = Modifier.weight(1f),
             )
             SegmentedOption(
-                label = "Contador",
+                label = stringResource(R.string.counter),
                 selected = element.dataType == TextDataType.COUNTER,
                 onClick = { viewModel.updateTextDataType(element.id, TextDataType.COUNTER) },
                 modifier = Modifier.weight(1f),
             )
             SegmentedOption(
-                label = "Fecha",
+                label = stringResource(R.string.tool_date),
                 selected = element.dataType == TextDataType.DATE,
                 onClick = { viewModel.updateTextDataType(element.id, TextDataType.DATE) },
                 modifier = Modifier.weight(1f),
@@ -733,12 +739,12 @@ private fun TextContentTab(element: LabelElement.TextElement, viewModel: Designe
             TextDataType.STATIC -> OutlinedTextField(
                 value = element.text,
                 onValueChange = { viewModel.updateText(element.id, it) },
-                label = { Text("Texto") },
+                label = { Text(stringResource(R.string.default_text)) },
                 modifier = Modifier.fillMaxWidth(),
             )
             TextDataType.COUNTER -> CounterFields(element, viewModel)
             TextDataType.DATE -> Text(
-                "Se imprime la fecha de hoy automáticamente (dd/MM/aaaa). Vista previa: ${element.resolvedText(0)}",
+                stringResource(R.string.designer_date_hint, element.resolvedText(0)),
                 style = MaterialTheme.typography.bodySmall,
             )
         }
@@ -770,24 +776,24 @@ private fun CounterFields(element: LabelElement.TextElement, viewModel: Designer
         OutlinedTextField(
             value = startText,
             onValueChange = { startText = it.filter { c -> c.isDigit() }; commit(start = startText) },
-            label = { Text("Inicio") },
+            label = { Text(stringResource(R.string.counter_start)) },
             modifier = Modifier.weight(1f),
         )
         OutlinedTextField(
             value = stepText,
             onValueChange = { stepText = it.filter { c -> c.isDigit() }; commit(step = stepText) },
-            label = { Text("Incremento") },
+            label = { Text(stringResource(R.string.counter_step)) },
             modifier = Modifier.weight(1f),
         )
         OutlinedTextField(
             value = digitsText,
             onValueChange = { digitsText = it.filter(Char::isDigit); commit(digits = digitsText) },
-            label = { Text("Dígitos") },
+            label = { Text(stringResource(R.string.counter_digits)) },
             modifier = Modifier.weight(1f),
         )
     }
     Text(
-        "Vista previa: ${element.resolvedText(0)}, ${element.resolvedText(1)}, ${element.resolvedText(2)}…",
+        stringResource(R.string.designer_counter_preview, element.resolvedText(0), element.resolvedText(1), element.resolvedText(2)),
         style = MaterialTheme.typography.bodySmall,
     )
 }
@@ -796,13 +802,13 @@ private fun CounterFields(element: LabelElement.TextElement, viewModel: Designer
 private fun StyleTab(element: LabelElement, viewModel: DesignerViewModel) {
     when (element) {
         is LabelElement.TextElement -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Alto de letra: ${element.fontHeightMm.toInt()} mm")
+            Text(stringResource(R.string.font_height, element.fontHeightMm.toInt()))
             Slider(
                 value = element.fontHeightMm,
                 onValueChange = { viewModel.updateFontSize(element.id, it, element.fontWidthMm) },
                 valueRange = 2f..50f,
             )
-            Text("Ancho de letra: ${element.fontWidthMm.toInt()} mm")
+            Text(stringResource(R.string.font_width, element.fontWidthMm.toInt()))
             Slider(
                 value = element.fontWidthMm,
                 onValueChange = { viewModel.updateFontSize(element.id, element.fontHeightMm, it) },
@@ -819,7 +825,7 @@ private fun StyleTab(element: LabelElement, viewModel: DesignerViewModel) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Mostrar texto legible")
+                Text(stringResource(R.string.show_human_readable))
                 Switch(
                     checked = element.humanReadable,
                     onCheckedChange = { viewModel.updateBarcodeHumanReadable(element.id, it) },
@@ -827,7 +833,7 @@ private fun StyleTab(element: LabelElement, viewModel: DesignerViewModel) {
             }
         }
         is LabelElement.QrElement -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Magnificación: ${element.magnification.toInt()}")
+            Text(stringResource(R.string.magnification, element.magnification.toInt()))
             Slider(
                 value = element.magnification,
                 onValueChange = { viewModel.updateQrMagnification(element.id, it) },
@@ -835,7 +841,7 @@ private fun StyleTab(element: LabelElement, viewModel: DesignerViewModel) {
             )
         }
         is LabelElement.ShapeElement -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Grosor: ${"%.1f".format(element.thicknessMm)} mm")
+            Text(stringResource(R.string.thickness, "%.1f".format(element.thicknessMm)))
             Slider(
                 value = element.thicknessMm,
                 onValueChange = { viewModel.updateLineThickness(element.id, it) },
@@ -859,11 +865,11 @@ private fun AlignTab(element: LabelElement, viewModel: DesignerViewModel) {
             modifier = Modifier.fillMaxWidth()
         ) {
             Icon(Icons.Filled.RotateRight, contentDescription = null, modifier = Modifier.padding(end = 4.dp))
-            Text("Rotar 90° (actual: ${element.rotationDeg.toInt()}°)")
+            Text(stringResource(R.string.rotate_90, element.rotationDeg.toInt()))
         }
         if (element.locked) {
             Text(
-                "Elemento bloqueado: usa \"Desbloq.\" en la barra superior para moverlo, rotarlo o escalarlo.",
+                stringResource(R.string.locked_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -890,7 +896,7 @@ private fun BarcodeSymbologyDropdown(selected: BarcodeSymbology, onSelected: (Ba
             value = selected.displayName,
             onValueChange = {},
             readOnly = true,
-            label = { Text("Tipo de código de barras") },
+            label = { Text(stringResource(R.string.barcode_type)) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth()
         )
